@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SBT — Special Bazar Troiesshchiyna</title>
+  <style>
+    :root {
+      --bg: #07090b;
+      --panel: rgba(12, 16, 20, 0.82);
+      --panel-2: rgba(10, 13, 16, 0.95);
+      --line: rgba(255, 255, 255, 0.1);
+      --text: #f1f1ed;
+      --muted: #b2b7b3;
+      --accent: #8faa6c;
+      --accent-dark: #5f7447;
+      --shadow: 0 16px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .dust,
+    .dust::before,
+    .dust::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.12) 1px, transparent 1px),
+        radial-gradient(circle, rgba(143,170,108,0.09) 1px, transparent 1px);
+      background-size: 220px 220px, 280px 280px;
+      animation: dustMove 20s linear infinite;
+      opacity: 0.25;
+    }
+
+    .dust::before {
+      animation-duration: 28s;
+      opacity: 0.18;
+      transform: scale(1.1);
+    }
+
+    .dust::after {
+      animation-duration: 36s;
+      opacity: 0.12;
+      transform: scale(1.2);
+    }
+
+    @keyframes dustMove {
+      from { transform: translateY(0); }
+      to { transform: translateY(-70px); }
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: rgba(5, 7, 9, 0.78);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 800;
+    }
+
+    .logo-badge {
+      width: 58px;
+      height: 58px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #000;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      margin-top: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a,
+    .lang-btn {
+      color: var(--text);
+      text-decoration: none;
+      opacity: 0.88;
+      transition: 0.25s ease;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover,
+    .lang-btn:hover,
+    .lang-btn.active {
+      opacity: 1;
+    }
+
+    .lang-switcher {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lang-btn {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding: 120px 20px 70px;
+    }
+
+    .hero-video {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(7,9,11,0.92) 5%, rgba(7,9,11,0.58) 50%, rgba(7,9,11,0.88) 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.62));
+      z-index: 1;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 35%, rgba(0,0,0,0.45) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 12px;
+      margin-bottom: 18px;
+      animation: fadeUp 0.9s ease forwards;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(143,170,108,0.65);
+    }
+
+    h1 {
+      font-size: clamp(46px, 9vw, 98px);
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+      animation: fadeUp 1s ease forwards;
+    }
+
+    .subtitle {
+      max-width: 660px;
+      color: #d4d8d4;
+      line-height: 1.75;
+      font-size: clamp(16px, 2vw, 20px);
+      animation: fadeUp 1.15s ease forwards;
+    }
+
+    .hero-actions {
+      margin-top: 28px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      animation: fadeUp 1.3s ease forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 180px;
+      padding: 14px 22px;
+      border: 1px solid rgba(255,255,255,0.14);
+      text-decoration: none;
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+      transition: 0.25s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #081008;
+      font-weight: 800;
+      border-color: transparent;
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, rgba(12,16,20,0.88), rgba(7,10,12,0.96));
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      width: min(100%, 430px);
+      justify-self: end;
+      animation: floatCard 4.8s ease-in-out infinite;
+    }
+
+    .hero-card h3 {
+      font-size: 26px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-card p {
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 18px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    section {
+      padding: 90px 20px;
+    }
+
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(28px, 4vw, 46px);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .section-head p {
+      max-width: 620px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .about-layout,
+    .join-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+
+    .panel,
+    .feature-card,
+    .join-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 26px;
+    }
+
+    .panel p {
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 14px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-item {
+      padding: 18px;
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--accent);
+    }
+
+    .timeline-item strong {
+      display: block;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .timeline-item p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      padding: 24px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255,255,255,0.18);
+    }
+
+    .icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: linear-gradient(135deg, rgba(143,170,108,0.18), rgba(255,255,255,0.03));
+      font-size: 22px;
+    }
+
+    .feature-card h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .join-card {
+      padding: 30px;
+      background: linear-gradient(135deg, rgba(143,170,108,0.1), rgba(255,255,255,0.03)), var(--panel-2);
+    }
+
+    .join-card h3 {
+      font-size: 30px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .join-card p,
+    .join-list li {
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .join-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .join-list li::before {
+      content: "▸";
+      color: var(--accent);
+      margin-right: 10px;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: 28px 20px 46px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(34px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @media (max-width: 1024px) {
+      .hero-inner,
+      .about-layout,
+      .join-layout,
+      .features {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .hero-card {
+        justify-self: stretch;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-inner,
+      .about-layout,
+      .join-layout,
+      .features {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+
+      .logo-badge {
+        width: 50px;
+        height: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dust"></div>
+
+  <header>
+    <div class="nav">
+      <div class="logo">
+        <div class="logo-badge">
+          <img src="82ced010-c635-4e6f-a42d-88e888a9d160.png" alt="SBT logo">
+        </div>
+        <div>
+          SBT
+          <small>Special Bazar Troiesshchiyna</small>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="#about" data-i18n="nav_about">О клане</a>
+        <a href="#why" data-i18n="nav_why">Почему мы</a>
+        <a href="#join" data-i18n="nav_join">Вступить</a>
+      </div>
+
+      <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="ru">RU</button>
+        <button class="lang-btn" data-lang="uk">UA</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+
+        <video id="bgVideo" class="hero-video" autoplay muted loop playsinline>
+            <source src="0309.mp4" type="video/mp4">
+        </video>
+
+    
+
+      <div class="hero-inner">
+        <div>
+          <div class="eyebrow" data-i18n="hero_eyebrow">Набор в клан открыт</div>
+          <h1 data-i18n="hero_title">SBT</h1>
+          <p class="subtitle" data-i18n="hero_text">SBT — это клан по Squad для тех, кто любит играть вместе. Берём и новичков, и опытных игроков. Если ты хочешь нормальную команду, хорошие катки и дружную атмосферу — тебе к нам.</p>
+
+          <div class="hero-actions">
+            <a class="btn primary" href="https://discord.gg/DNse9Vg8a9" target="_blank" data-i18n="hero_btn_join"></a>
+            <a class="btn" href="#about" data-i18n="hero_btn_about">О клане</a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <h3 data-i18n="card_title">Идёт набор</h3>
+          <p data-i18n="card_text">У нас можно спокойно научиться играть или просто найти хороший состав для совместных каток. Главное — быть нормальным человеком, играть в команде и иметь желание заходить в Squad.</p>
+
+          <div class="stats">
+            <div class="stat">
+              <strong>24/7</strong>
+              <span data-i18n="stat_1">общение и катки</span>
+            </div>
+            <div class="stat">
+              <strong>SBT</strong>
+              <span data-i18n="stat_2">свой состав</span>
+            </div>
+            <div class="stat">
+              <strong>NEW</strong>
+              <span data-i18n="stat_3">помощь новичкам</span>
+            </div>
+            <div class="stat">
+              <strong>PRO</strong>
+              <span data-i18n="stat_4">место для опытных</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="reveal">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2 data-i18n="about_title">О нашем клане</h2>
+          <p data-i18n="about_desc">SBT — Special Bazar Troiesshchiyna. Мы играем в Squad, собираем состав, общаемся и просто хорошо проводим время в нормальной команде.</p>
+        </div>
+
+        <div class="about-layout">
+          <div class="panel">
+            <p data-i18n="about_p1">У нас не нужно быть суперпрофи. Если ты только начал играть — подскажем и поможем. Если уже опытный — найдёшь людей, с кем можно играть на хорошем уровне.</p>
+            <p data-i18n="about_p2">Нам важны командная игра, связь и нормальная атмосфера без лишнего пафоса. Хотим собрать клан, в который реально хочется заходить каждый день.</p>
+
+            <div class="tag-list">
+              <div class="tag" data-i18n="tag_1">Командная игра</div>
+              <div class="tag" data-i18n="tag_2">Нормальная атмосфера</div>
+              <div class="tag" data-i18n="tag_3">Помощь новичкам</div>
+              <div class="tag" data-i18n="tag_4">Совместные катки</div>
+            </div>
+          </div>
+
+          <div class="panel timeline">
+            <div class="timeline-item">
+              <strong data-i18n="timeline_1_title">Новичок?</strong>
+              <p data-i18n="timeline_1_text">Покажем основу, объясним роли и поможем быстрее освоиться в игре.</p>
+            </div>
+            <div class="timeline-item">
+              <strong data-i18n="timeline_2_title">Есть опыт?</strong>
+              <p data-i18n="timeline_2_text">Будет команда, с которой можно уверенно играть и делать хорошие мувы.</p>
+            </div>
+            <div class="timeline-item">
+              <strong data-i18n="timeline_3_title">Хочешь в состав?</strong>
+              <p data-i18n="timeline_3_text">Тогда просто заходи к нам и становись частью SBT.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" class="reveal">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2 data-i18n="why_title">Почему именно мы</h2>
+          <p data-i18n="why_desc">Мы собираем клан, в котором приятно играть. Без лишней душки, но с нормальной координацией и уважением друг к другу.</p>
+        </div>
+
+        <div class="features">
+          <article class="feature-card reveal">
+            <div class="icon">⚔</div>
+            <h3 data-i18n="feature_1_title">Играем вместе</h3>
+            <p data-i18n="feature_1_text">Не бегаем кто куда. Играем командой, общаемся и стараемся делать хорошие катки.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="icon">🎯</div>
+            <h3 data-i18n="feature_2_title">Для всех игроков</h3>
+            <p data-i18n="feature_2_text">Можно вступить и новичку, и человеку с большим опытом в Squad.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="icon">🛡</div>
+            <h3 data-i18n="feature_3_title">Личный Сервер</h3>
+            <p data-i18n="feature_3_text">имеем личный сервер для тренировок</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="join" class="reveal">
+      <div class="section-inner">
+        <div class="join-card">
+          <div class="join-layout">
+            <div>
+              <h3 data-i18n="join_title">Вступай в SBT</h3>
+              <p data-i18n="join_text">Если хочешь играть в Squad в хорошем составе, общаться и развиваться — присоединяйся к нам.</p>
+              <ul class="join-list">
+                <li data-i18n="join_li_1">Берём новичков и опытных игроков</li>
+                <li data-i18n="join_li_2">Помогаем понять игру</li>
+                <li data-i18n="join_li_3">Играем вместе и общаемся</li>
+                <li data-i18n="join_li_4">Нужны микрофон и желание играть в команде</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 data-i18n="contact_title">Готов вступить?</h3>
+              <p data-i18n="contact_text">Сюда можно поставить ссылку на Discord-сервер или кнопку для подачи заявки.</p>
+              <div class="hero-actions">
+                <a href="#" class="btn primary" data-i18n="contact_btn_1">Discord сервер</a>
+                <a href="#about" class="btn" data-i18n="contact_btn_2">О клане</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>SBT — Special Bazar Troiesshchiyna</strong>
+        <div data-i18n="footer_text">By Владик ПЕС</div>
+      </div>
+      <div data-i18n="footer_copy">Набор открыт</div>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      ru: {
+        nav_about: 'О клане',
+        nav_why: 'Почему мы',
+        nav_join: 'Вступить',
+        hero_eyebrow: 'Набор в клан открыт',
+        hero_title: 'SBT',
+        hero_text: 'SBT — это клан по Squad для тех, кто любит играть вместе. Берём и новичков, и опытных игроков. Если ты хочешь нормальную команду, хорошие катки и дружную атмосферу — тебе к нам.',
+        hero_btn_join: 'Вступить',
+        hero_btn_about: 'О клане',
+        card_title: 'Идёт набор',
+        card_text: 'У нас можно спокойно научиться играть или просто найти хороший состав для совместных каток. Главное — быть нормальным человеком, играть в команде и иметь желание заходить в Squad.',
+        stat_1: 'общение и катки',
+        stat_2: 'свой состав',
+        stat_3: 'помощь новичкам',
+        stat_4: 'место для опытных',
+        about_title: 'О нашем клане',
+        about_desc: 'SBT — Special Bazar Troiesshchiyna. Мы играем в Squad, собираем состав, общаемся и просто хорошо проводим время в нормальной команде.',
+        about_p1: 'У нас не нужно быть суперпрофи. Если ты только начал играть — подскажем и поможем. Если уже опытный — найдёшь людей, с кем можно играть на хорошем уровне.',
+        about_p2: 'Нам важны командная игра, связь и нормальная атмосфера без лишнего пафоса. Хотим собрать клан, в который реально хочется заходить каждый день.',
+        tag_1: 'Командная игра',
+        tag_2: 'Нормальная атмосфера',
+        tag_3: 'Помощь новичкам',
+        tag_4: 'Совместные катки',
+        timeline_1_title: 'Новичок?',
+        timeline_1_text: 'Покажем основу, объясним роли и поможем быстрее освоиться в игре.',
+        timeline_2_title: 'Есть опыт?',
+        timeline_2_text: 'Будет команда, с которой можно уверенно играть и делать хорошие мувы.',
+        timeline_3_title: 'Хочешь в состав?',
+        timeline_3_text: 'Тогда просто заходи к нам и становись частью SBT.',
+        why_title: 'Почему именно мы',
+        why_desc: 'Мы собираем клан, в котором приятно играть. Без лишней душки, но с нормальной координацией и уважением друг к другу.',
+        feature_1_title: 'Играем вместе',
+        feature_1_text: 'Не бегаем кто куда. Играем командой, общаемся и стараемся делать хорошие катки.',
+        feature_2_title: 'Для всех игроков',
+        feature_3_title: 'Личный Сервер',
+        feature_3_text: 'Имеем личный сервер для тренувань',
+        feature_2_text: 'Можно вступить и новичку, и человеку с большим опытом в Squad.',
+        join_title: 'Вступай в SBT',
+        join_text: 'Если хочешь играть в Squad в хорошем составе, общаться и развиваться — присоединяйся к нам.',
+        join_li_1: 'Берём новичков и опытных игроков',
+        join_li_2: 'Помогаем понять игру',
+        join_li_3: 'Играем вместе и общаемся',
+        join_li_4: 'Нужны микрофон и желание играть в команде',
+        contact_title: 'Готов вступить?',
+        contact_text: 'Сюда можно поставить ссылку на Discord-сервер или кнопку для подачи заявки.',
+        contact_btn_1: 'Discord сервер',
+        contact_btn_2: 'О клане',
+        footer_copy: 'Набор открыт'
+      },
+      uk: {
+        nav_about: 'Про клан',
+        nav_why: 'Чому ми',
+        nav_join: 'Вступити',
+        hero_eyebrow: 'Набір у клан відкрито',
+        hero_title: 'SBT',
+        hero_text: 'SBT — це клан по Squad для тих, хто любить грати разом. Беремо і новачків, і досвідчених гравців. Якщо ти хочеш нормальну команду, хороші катки та дружню атмосферу — тобі до нас.',
+        hero_btn_join: 'Вступити',
+        hero_btn_about: 'Про клан',
+        card_title: 'Йде набір',
+        card_text: 'У нас можна спокійно навчитися грати або просто знайти хороший склад для спільних каток. Головне — бути нормальною людиною, грати в команді та мати бажання заходити в Squad.',
+        stat_1: 'спілкування і катки',
+        stat_2: 'свій склад',
+        stat_3: 'допомога новачкам',
+        stat_4: 'місце для досвідчених',
+        about_title: 'Про наш клан',
+        about_desc: 'SBT — Special Bazar Troiesshchiyna. Ми граємо в Squad, збираємо склад, спілкуємося і просто добре проводимо час у нормальній команді.',
+        about_p1: 'У нас не потрібно бути суперпрофі. Якщо ти тільки почав грати — підкажемо і допоможемо. Якщо вже досвідчений — знайдеш людей, з ким можна грати на хорошому рівні.',
+        about_p2: 'Для нас важливі командна гра, зв’язок і нормальна атмосфера без зайвого пафосу. Хочемо зібрати клан, у який реально хочеться заходити щодня.',
+        tag_1: 'Командна гра',
+        tag_2: 'Нормальна атмосфера',
+        tag_3: 'Допомога новачкам',
+        tag_4: 'Спільні катки',
+        timeline_1_title: 'Новачок?',
+        timeline_1_text: 'Покажемо основу, пояснимо ролі та допоможемо швидше освоїтися в грі.',
+        timeline_2_title: 'Є досвід?',
+        timeline_2_text: 'Буде команда, з якою можна впевнено грати й робити хороші муви.',
+        timeline_3_title: 'Хочеш у склад?',
+        timeline_3_text: 'Тоді просто заходь до нас і ставай частиною SBT.',
+        why_title: 'Чому саме ми',
+        why_desc: 'Ми збираємо клан, у якому приємно грати. Без зайвого душняка, але з нормальною координацією та повагою одне до одного.',
+        feature_1_title: 'Граємо разом',
+        feature_1_text: 'Не бігаємо хто куди. Граємо командою, спілкуємося та намагаємося робити хороші катки.',
+        feature_2_title: 'Для всіх гравців',
+        feature_2_text: 'Можна вступити і новачку, і людині з великим досвідом у Squad.',
+        feature_3_title: 'Приватний Сервер',
+        feature_3_text: 'Маємо приватний сервер для тренувань',
+        join_title: 'Вступай у SBT',
+        join_text: 'Якщо хочеш грати в Squad у хорошому складі, спілкуватися та розвиватися — приєднуйся до нас.',
+        join_li_1: 'Беремо новачків і досвідчених гравців',
+        join_li_2: 'Допомагаємо зрозуміти гру',
+        join_li_3: 'Граємо разом і спілкуємося',
+        join_li_4: 'Потрібні мікрофон і бажання грати в команді',
+        contact_title: 'Готовий вступити?',
+        contact_text: 'Сюди можна поставити посилання на Discord-сервер або кнопку для подачі заявки.',
+        contact_btn_1: 'Discord сервер',
+        contact_btn_2: 'Про клан',
+        footer_copy: 'Набір відкрито'
+      }
+    };
+
+    const langButtons = document.querySelectorAll('.lang-btn');
+    const translatedNodes = document.querySelectorAll('[data-i18n]');
+
+    function setLanguage(lang) {
+      translatedNodes.forEach(node => {
+        const key = node.dataset.i18n;
+        if (translations[lang] && translations[lang][key]) {
+          node.textContent = translations[lang][key];
+        }
+      });
+
+      langButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
+      document.documentElement.lang = lang;
+      localStorage.setItem('sbt-language', lang);
+    }
+
+    langButtons.forEach(btn => {
+      btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+    });
+
+    const savedLang = localStorage.getItem('sbt-language') || 'ru';
+    setLanguage(savedLang);
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    
+    
+
+    const video = document.getElementById("bgVideo");
+
+    document.addEventListener("click", () => {
+        video.muted = false;
+        video.volume = 0.1;
+    });
+
+</script>
+  </script>
+</body>
+</html>
